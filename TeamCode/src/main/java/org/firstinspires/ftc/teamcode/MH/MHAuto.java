@@ -22,13 +22,26 @@ public class MHAuto extends LinearOpMode {
             robot.runShooterAtVelocity(robot.outtakeP, 1500);
             robot.runShooterAtVelocity(robot.outtakeN, 1500);
 
-            //outtake off (will add later)
+            //wait ~5 secs so it doesn't on/off instantly
+            //this feels too easy so it cant be right???? we used it last year, but I'm pretty sure its more complicated
+            sleep(5000);
 
+            //outtake off (will add later)
+            robot.runShooterAtVelocity(robot.outtakeP, 0);
+            robot.runShooterAtVelocity(robot.outtakeN, 0);
 
             //pedropathing to flowers probably to get nectars
 
             //intake and paddle
             robot.runIntake(1);
+
+            //wait 5 secs to intake, maybe more?
+            sleep(5000);
+
+            //turn off intake
+            robot.runIntake(0);
+
+            //el fin
 
 
         } else if (robot.getTeam() == MHRobot.team.BLUE) {
@@ -38,12 +51,23 @@ public class MHAuto extends LinearOpMode {
             robot.runShooterAtVelocity(robot.outtakeP, 1500);
             robot.runShooterAtVelocity(robot.outtakeN, 1500);
 
+            //wait
+            sleep(5000);
+
             //outtake off
+            robot.runShooterAtVelocity(robot.outtakeP, 0);
+            robot.runShooterAtVelocity(robot.outtakeN, 0);
 
             //pedropathing to flowers (nectar pls
 
             //intake and paddle
             robot.runIntake(1);
+
+            //wait
+            sleep(5000);
+
+            //intake off
+            robot.runIntake(0);
         }
 
 
