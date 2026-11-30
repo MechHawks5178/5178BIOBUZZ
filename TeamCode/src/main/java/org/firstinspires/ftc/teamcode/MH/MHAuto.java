@@ -33,13 +33,13 @@ public class MHAuto extends LinearOpMode {
             //pedropathing to flowers probably to get nectars
 
             //intake and paddle
-            robot.runIntake(1);
+            robot.runUptake(1);
 
             //wait 5 secs to intake, maybe more?
-            sleep(5000);
+            //sleep(5000);
 
             //turn off intake
-            robot.runIntake(0);
+            robot.stopUptake();
 
             //el fin
 
@@ -52,7 +52,7 @@ public class MHAuto extends LinearOpMode {
             robot.runShooterAtVelocity(robot.outtakeN, 1500);
 
             //wait
-            sleep(5000);
+            //sleep(5000);
 
             //outtake off
             robot.runShooterAtVelocity(robot.outtakeP, 0);
@@ -61,25 +61,13 @@ public class MHAuto extends LinearOpMode {
             //pedropathing to flowers (nectar pls
 
             //intake and paddle
-            robot.runIntake(1);
+            robot.runUptake(1);
 
             //wait
             sleep(5000);
 
             //intake off
-            robot.runIntake(0);
+            robot.stopUptake();
         }
-
-
-
-
     }
-
-
-
-    //something i think its stick? basically pause before turning on. will check 2025 auto
-    //pedro pathing to flowers(?)
-    //intake on
-    //pedro pathing to hives
-    //outtake == on (both)
 }
