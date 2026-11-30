@@ -151,22 +151,17 @@ public class MHRobot {
         frontLeftMotor.setZeroPowerBehavior(behaviour);
     }
 
-    public void limelightCircle(float leftStickX, float leftStickY, float speed, float rightStickTolerance, float angleTolerance) {
-        //a good default tolerance (from 3583-2025) is 0.1f
+    public void limelightCircle(float leftStickX, float leftStickY,
+                                float speed, float rightStickTolerance, float angleTolerance) {
 
         if (speed > limelight.maxTargetSpeed) {
             speed = limelight.maxTargetSpeed;
         }
 
         float rightStickXFromTx = 1;
-        //dont move if issues
-        /*if (!limelight.latestResult.isValid() || limelight.latestTagTeam == team.NULL || limelight.latestAimPointCorrectionAngle == 0) {
-            return;
-        };*/
 
-
-        //make the amount you turn correspond to how big the angle is on a linear map
-        rightStickXFromTx *= Math.abs(map(0f, 1, 0, 40, Math.abs(limelight.latestAimPointCorrectionAngle)));
+        rightStickXFromTx *= Math.abs(map(0f, 1, 0, 40,
+                Math.abs(limelight.latestAimPointCorrectionAngle)));
         if (Math.abs(rightStickXFromTx) < rightStickTolerance) {
             rightStickXFromTx = 0;
             if (Math.abs(limelight.latestAimPointCorrectionAngle) > angleTolerance) {
@@ -177,7 +172,7 @@ public class MHRobot {
                 setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.FLOAT);
             }
         }
-        //make the amount you turn left or right based on the angle
+
         rightStickXFromTx *= Math.signum(limelight.latestAimPointCorrectionAngle);
         telemetry.addData("rightStickXFromtTx",rightStickXFromTx);
         powerDriveFromJoysticks(leftStickX, leftStickY, rightStickXFromTx, speed);

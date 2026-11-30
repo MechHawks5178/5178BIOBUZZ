@@ -79,10 +79,18 @@ public class TeleOpMode extends LinearOpMode {
         if (gamepad2.dpadUpWasPressed())  { shootVelocity += 50; }
         telemetry.addData("shootVelocity", shootVelocity);
         telemetry.addData("currentShooterVelocity", robot.outtakeP.getVelocity());
+
         if (gamepad2.right_trigger > 0.2) {
             //robot.runShooterAtVelocity(robot.outtakeP, shootVelocity);
             //TODO : do the distance scaling thing
-            robot.runShooterAtVelocity(robot.outtakeP, robot.getShooterVelocityFromDistance(robot.limelight.latestAimPointDistance));
+            robot.runShooterAtVelocity(robot.outtakeN, 1500);//robot.getShooterVelocityFromDistance(robot.limelight.latestAimPointDistance));
+        } else {
+            robot.runShooterAtVelocity(robot.outtakeN, 0);
+        }
+        if (gamepad2.left_trigger > 0.2) {
+            //robot.runShooterAtVelocity(robot.outtakeP, shootVelocity);
+            //TODO : do the distance scaling thing
+            robot.runShooterAtVelocity(robot.outtakeP, 1500);//robot.getShooterVelocityFromDistance(robot.limelight.latestAimPointDistance));
         } else {
             robot.runShooterAtVelocity(robot.outtakeP, 0);
         }
