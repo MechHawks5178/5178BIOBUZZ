@@ -25,7 +25,7 @@ public class MHRobot {
     VoltageSensor voltageSensor;
     public float voltage;
     //public DcMotorEx intake;
-    public DcMotorEx uptake;
+    public DcMotorEx intake;
     public DcMotorEx backRightMotor;
     public DcMotorEx backLeftMotor;
     public DcMotorEx frontRightMotor;
@@ -57,7 +57,7 @@ public class MHRobot {
 
         //intake = hardwareMap.get(DcMotorEx.class, "intake");
         //intake.setDirection(DcMotorEx.Direction.FORWARD);
-        uptake = hardwareMap.get(DcMotorEx.class, "uptake");
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
         //intake.setDirection(DcMotorEx.Direction.REVERSE);
 
         outtakeP = hardwareMap.get(DcMotorEx.class, "outtakeP");
@@ -106,16 +106,10 @@ public class MHRobot {
         shooter.setVelocity(velocity);
     }
 
-    //public void runIntake(float power) {intake.setPower(power);}
+    public void runIntake(float power) {intake.setPower(power);}
 
-    //public void stopIntake() {intake.setPower(0);}
-    public void runUptake(float power) {
-        uptake.setPower(power);
-    }
+    public void stopIntake() {intake.setPower(0);}
 
-    public void stopUptake() {
-        uptake.setPower(0);
-    }
 
     public void setTeam(MHRobot.team t) {
         robotTeam = t;

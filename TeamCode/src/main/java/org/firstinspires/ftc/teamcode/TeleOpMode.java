@@ -63,7 +63,7 @@ public class TeleOpMode extends LinearOpMode {
 
         //movement: limelight circle if button, otherwise drive normal
         if (gamepad1.right_bumper) {
-            //we are replacing 'limelight target' with 'limelight circle' which allows non-rotational movement
+            //we are replacing 'limelight target' with 'limelight circle' which allows non-rotational joystick movement
             //robot.limelight.target(robot, telemetry);
             robot.limelightCircle(gamepad1.left_stick_x,gamepad1.left_stick_y,driveSpeed,0.2f, 1.5f);
         } else {
@@ -73,7 +73,6 @@ public class TeleOpMode extends LinearOpMode {
         //PLAYER 2 CONTROLS
 
         robot.intake.setPower(-gamepad2.left_stick_y);
-        robot.uptake.setPower(-gamepad2.right_stick_y);
 
         if (gamepad2.dpadDownWasPressed())  { shootVelocity -= 50; }
         if (gamepad2.dpadUpWasPressed())  { shootVelocity += 50; }

@@ -33,13 +33,13 @@ public class MHAuto extends LinearOpMode {
             //pedropathing to flowers probably to get nectars
 
             //intake and paddle
-            robot.runUptake(1);
+            robot.runIntake(1);
 
             //wait 5 secs to intake, maybe more?
             //sleep(5000);
 
             //turn off intake
-            robot.stopUptake();
+            robot.stopIntake();
 
             //el fin
 
@@ -61,13 +61,13 @@ public class MHAuto extends LinearOpMode {
             //pedropathing to flowers (nectar pls
 
             //intake and paddle
-            robot.runUptake(1);
+            robot.runIntake(1);
 
             //wait
             sleep(5000);
 
             //intake off
-            robot.stopUptake();
+            robot.stopIntake();
         }
     }
 }
