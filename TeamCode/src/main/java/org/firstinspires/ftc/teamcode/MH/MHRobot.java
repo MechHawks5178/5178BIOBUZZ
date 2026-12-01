@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -30,8 +31,10 @@ public class MHRobot {
     public DcMotorEx backLeftMotor;
     public DcMotorEx frontRightMotor;
     public DcMotorEx frontLeftMotor;
-    public DcMotorEx outtakeP;
     public DcMotorEx outtakeN;
+    public DcMotorEx outtakeP;
+    public Servo gateN;
+    public Servo gateP;
     public MHLimeLight limelight = new MHLimeLight();
     public MHImu imu = new MHImu();
 
@@ -60,14 +63,18 @@ public class MHRobot {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         //intake.setDirection(DcMotorEx.Direction.REVERSE);
 
-        outtakeP = hardwareMap.get(DcMotorEx.class, "outtakeP");
-        outtakeP.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        outtakeP.setDirection(DcMotorSimple.Direction.FORWARD);
-        outtakeP.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         outtakeN = hardwareMap.get(DcMotorEx.class, "outtakeN");
         outtakeN.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         outtakeN.setDirection(DcMotorSimple.Direction.REVERSE);
         outtakeN.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        outtakeP = hardwareMap.get(DcMotorEx.class, "outtakeP");
+        outtakeP.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        outtakeP.setDirection(DcMotorSimple.Direction.FORWARD);
+        outtakeP.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        gateN = hardwareMap.get(Servo.class, "gateN");
+        gateP = hardwareMap.get(Servo.class, "gateP");
 
         //TODO : CHANGE THIS ANGLE AND HEIGHT WHEN LIMELIGHT IS MOVED
         limelight.init(hardwareMap.get(Limelight3A.class, "limelight"), 30, 14);
