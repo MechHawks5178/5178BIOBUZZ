@@ -91,10 +91,10 @@ public class MHRobot {
         voltage = (float) voltageSensor.getVoltage();
     }
     public void powerDriveFromJoysticks(float left_stick_x, float left_stick_y, float right_stick_x, float speed) {
-        backRightMotor.setPower( speed * (left_stick_x - left_stick_y - right_stick_x));
-        backLeftMotor.setPower( speed * (left_stick_x + left_stick_y - right_stick_x));
-        frontRightMotor.setPower( speed * (-left_stick_x - left_stick_y - right_stick_x));
-        frontLeftMotor.setPower( speed * (-left_stick_x + left_stick_y - right_stick_x));
+        backRightMotor.setPower( -speed * (left_stick_x - left_stick_y + right_stick_x));
+        backLeftMotor.setPower( -speed * (left_stick_x + left_stick_y + right_stick_x));
+        frontRightMotor.setPower( -speed * (-left_stick_x - left_stick_y + right_stick_x));
+        frontLeftMotor.setPower( -speed * (-left_stick_x + left_stick_y + right_stick_x));
 
     }
     public int getShooterVelocityFromDistance(float distance) {
@@ -149,7 +149,8 @@ public class MHRobot {
     }
 
     public void limelightCircle(float leftStickX, float leftStickY,
-                                float speed, float rightStickTolerance, float angleTolerance) {
+                                float speed, float rightStickTolerance, float angleTolerance,
+                                float target) {
 
         if (speed > limelight.maxTargetSpeed) {
             speed = limelight.maxTargetSpeed;
