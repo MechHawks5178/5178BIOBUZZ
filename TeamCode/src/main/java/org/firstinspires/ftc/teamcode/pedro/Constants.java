@@ -12,34 +12,33 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Constants {
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("frontLeftDrive");
-        c.frontRightName.set("frontRightDrive");
-        c.backLeftName.set("backLeftDrive");
-        c.backRightName.set("backRightDrive");
+        c.frontLeftName.set("backRightDrive");
+        c.frontRightName.set("backLeftDrive");
+        c.backLeftName.set("frontRightDrive");
+        c.backRightName.set("frontLeftDrive");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
-
     public static ThreeWheelIMUConfig localizerConfig = new ThreeWheelIMUConfig(c -> {
-        c.leftEncoderName.set("backLeftDrive");
-        c.rightEncoderName.set("frontLeftDrive");
+        c.leftEncoderName.set("frontLeftDrive");
+        c.rightEncoderName.set("backLeftDrive");
         c.strafeEncoderName.set("backRightDrive");
         c.imuName.set("imu");
         c.imu.set(new RevHubIMU(new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                RevHubOrientationOnRobot.UsbFacingDirection.RIGHT
+                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+                RevHubOrientationOnRobot.UsbFacingDirection.UP
         )));
-        c.leftPodY.set(4.75);
-        c.rightPodY.set(-4.75);
-        c.strafePodX.set(-4.25);
-        c.forwardTicksToInches.set(0.08846246508620012);
-        c.strafeTicksToInches.set(0.3754759279395071);
-        c.turnTicksToRadians.set(0.4987507440164644);
+        c.leftPodY.set(7.821028900624882);
+        c.rightPodY.set(-6.728804449556141);
+        c.strafePodX.set(3.92536673126232);
+        c.forwardTicksToInches.set(0.0019686312745546553);
+        c.strafeTicksToInches.set(0.0019985454533338644);
+        c.turnTicksToRadians.set(0.0021114465003988494);
         c.leftEncoderDirection.set(Encoder.FORWARD);
-        c.rightEncoderDirection.set(Encoder.REVERSE);
-        c.strafeEncoderDirection.set(Encoder.FORWARD);
+        c.rightEncoderDirection.set(Encoder.FORWARD);
+        c.strafeEncoderDirection.set(Encoder.REVERSE);
     });
 
     public static Follower create(HardwareMap h) {
