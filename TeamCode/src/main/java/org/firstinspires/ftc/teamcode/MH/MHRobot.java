@@ -21,6 +21,7 @@ public class MHRobot {
         RED,
         NULL
     }
+
     public team robotTeam = team.NULL;
 
     VoltageSensor voltageSensor;
@@ -42,18 +43,17 @@ public class MHRobot {
 
     Telemetry telemetry;
 
-    public void init(HardwareMap hardwareMap, MHRobot.team t, Telemetry tel)
-    {
+    public void init(HardwareMap hardwareMap, MHRobot.team t, Telemetry tel) {
         telemetry = tel;
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
-        backRightMotor = hardwareMap.get(DcMotorEx.class,"backRightDrive");
+        backRightMotor = hardwareMap.get(DcMotorEx.class, "backRightDrive");
         backRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        backLeftMotor = hardwareMap.get(DcMotorEx.class,"backLeftDrive");
+        backLeftMotor = hardwareMap.get(DcMotorEx.class, "backLeftDrive");
         backLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        frontRightMotor = hardwareMap.get(DcMotorEx.class,"frontRightDrive");
+        frontRightMotor = hardwareMap.get(DcMotorEx.class, "frontRightDrive");
         frontRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        frontLeftMotor = hardwareMap.get(DcMotorEx.class,"frontLeftDrive");
+        frontLeftMotor = hardwareMap.get(DcMotorEx.class, "frontLeftDrive");
         frontLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -80,7 +80,7 @@ public class MHRobot {
         gateP = hardwareMap.get(Servo.class, "gateP");
 
         //TODO : CHANGE THIS ANGLE AND HEIGHT WHEN LIMELIGHT IS MOVED
-        limelight.init(hardwareMap.get(Limelight3A.class, "limelight"), telemetry,30, 13.5f);
+        limelight.init(hardwareMap.get(Limelight3A.class, "limelight"), telemetry, 30, 13.5f);
         setTeam(t);
 
         imu.init(hardwareMap.get(IMU.class, "imu"), imu.getConfig1());
@@ -97,35 +97,41 @@ public class MHRobot {
     public void refreshVoltage() {
         voltage = (float) voltageSensor.getVoltage();
     }
+
     public void powerDriveFromJoysticks(float left_stick_x,
                                         float left_stick_y,
                                         float right_stick_x,
                                         float speed) {
-        backRightMotor.setPower( -speed * (left_stick_x - left_stick_y + right_stick_x));
-        backLeftMotor.setPower( -speed * (left_stick_x + left_stick_y + right_stick_x));
-        frontRightMotor.setPower( -speed * (-left_stick_x - left_stick_y + right_stick_x));
-        frontLeftMotor.setPower( -speed * (-left_stick_x + left_stick_y + right_stick_x));
+        backRightMotor.setPower(-speed * (left_stick_x - left_stick_y + right_stick_x));
+        backLeftMotor.setPower(-speed * (left_stick_x + left_stick_y + right_stick_x));
+        frontRightMotor.setPower(-speed * (-left_stick_x - left_stick_y + right_stick_x));
+        frontLeftMotor.setPower(-speed * (-left_stick_x + left_stick_y + right_stick_x));
 
     }
 
     public void openGateN() {
         gateN.setPosition(0.75);
     }
+
     public void closeGateN() {
         gateN.setPosition(1);
     }
+
     public void openGateP() {
         gateP.setPosition(0.55);
     }
+
     public void closeGateP() {
         gateP.setPosition(0.4);
     }
+
     public int getShooterPVelocityFromDistance(float distance) {
         //TODO : Test for values and actually make velocity scale, change a & b
         float a = -4.74f;
         float b = 1732;
         return 1560;//(int) Math.floor(a * distance + b);
     }
+
     public int getShooterNVelocityFromDistance(float distance) {
         //TODO : Test for values and actually make velocity scale, change a & b
         float a = 5.55f;
@@ -134,17 +140,21 @@ public class MHRobot {
     }
 
     public void runShooterAtVelocity(DcMotorEx shooter, int velocity) {
-        float F =  (float) (-449.47321*Math.pow(velocity,-0.619854f)+48.96472-(2.35*voltage));
+        float F = (float) (-449.47321 * Math.pow(velocity, -0.619854f) + 48.96472 - (2.35 * voltage));
 
         //p used to be 300 - test!!
-        PIDFCoefficients coefficients = new PIDFCoefficients(275, 0.0 ,0.005,15.2);
+        PIDFCoefficients coefficients = new PIDFCoefficients(275, 0.0, 0.005, 15.2);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, coefficients);
         shooter.setVelocity(velocity);
     }
 
-    public void runIntake(float power) {intake.setPower(power);}
+    public void runIntake(float power) {
+        intake.setPower(power);
+    }
 
-    public void stopIntake() {intake.setPower(0);}
+    public void stopIntake() {
+        intake.setPower(0);
+    }
 
 
     public void setTeam(MHRobot.team t) {
@@ -170,6 +180,7 @@ public class MHRobot {
         frontRightMotor.setPower(power);
         frontLeftMotor.setPower(power);
     }
+
     public void setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior behaviour) {
         backRightMotor.setZeroPowerBehavior(behaviour);
         backLeftMotor.setZeroPowerBehavior(behaviour);
@@ -195,14 +206,19 @@ public class MHRobot {
             if (Math.abs(correctionAngle) > angleTolerance) {
                 rightStickXFromTx = 0.11f;
             }
-            if (rightStickXFromTx == 0) {
-                setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.BRAKE);
+            setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.BRAKE);
+            if (limelight.latestAimPointCorrectionAngle == 0) {
+                setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.FLOAT);
+                if (rightStickXFromTx == 0) {
+                    setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.BRAKE);
+                }
             }
-        }
 
-        rightStickXFromTx *= Math.signum(correctionAngle);
-        telemetry.addData("rightStickXFromTx",rightStickXFromTx);
-        powerDriveFromJoysticks(leftStickX, leftStickY, rightStickXFromTx, speed);
+            rightStickXFromTx *= Math.signum(correctionAngle);
+            telemetry.addData("rightStickXFromTx", rightStickXFromTx);
+            powerDriveFromJoysticks(leftStickX, leftStickY, rightStickXFromTx, speed);
+
+        }
     }
 
 }
