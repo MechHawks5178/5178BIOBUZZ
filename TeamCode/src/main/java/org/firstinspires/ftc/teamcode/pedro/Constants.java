@@ -20,6 +20,7 @@ public class Constants {
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
+
     public static ThreeWheelIMUConfig localizerConfig = new ThreeWheelIMUConfig(c -> {
         c.leftEncoderName.set("frontLeftDrive");
         c.rightEncoderName.set("backLeftDrive");

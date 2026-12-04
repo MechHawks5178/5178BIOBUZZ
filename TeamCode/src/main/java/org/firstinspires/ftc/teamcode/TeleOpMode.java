@@ -44,10 +44,11 @@ public class TeleOpMode extends LinearOpMode {
         }
     }
     public void teleLoop() {
+
         //right: back left
         //left: frontleft
-         //strafe: back right
-         //
+        //strafe: back right
+        //
 
         //save processing/battery if limelight not needed
         robot.limelight.update();

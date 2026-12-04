@@ -1,22 +1,50 @@
 package org.firstinspires.ftc.teamcode.MH;
 
 
+import static com.pedropathing.api.Paths.line;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import org.firstinspires.ftc.teamcode.MH.MHLimeLight;
+import com.pedropathing.follower.Follower;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 
 //Looking at the robot with the ramp facing you, the odometry pods from left to right are 0, 1, and 2
 @Autonomous(name="Mech Hawks Auto")
 public class MHAuto extends LinearOpMode {
     public MHRobot robot = new MHRobot();
+    private Follower follower;
+    //PoseFactory can be degrees or radians, is currently degrees but we can change later
+    private final PoseFactory p = PoseFactory.degrees();
+    //does the pose need to go into the method because it depends on how we start? I think so but will check later
+    private final Pose startPosRed = p.of(58.22, 8.63, 0);
+    private final Pose humanPlayerRed = p.of(3.85, 106.27, 0);
+    private final Pose startPosBlue = p.of(82.70, 129.50, 0);
+    private final Pose humanPlayerBlue = p.of(137.4, 33.46, 0);
+    private Path toHumanPlayerRed() {
+        return line(startPosRed, humanPlayerRed).linear(startPosRed, humanPlayerRed);
+    }
+    private Path toHivesRed() {
+        return line(humanPlayerRed, startPosRed).linear(humanPlayerRed, startPosRed);
+    }
+    private Path toHumanPlayerBlue() {
+        return line(startPosBlue, humanPlayerBlue).linear(startPosBlue, humanPlayerBlue);
+    }
+    private Path toHivesBlue() {
+        return line(humanPlayerBlue, startPosBlue).linear(humanPlayerBlue, startPosBlue);
+    }
+
 
     @Override
     public void runOpMode() throws InterruptedException {
+        follower = Constants.create(hardwareMap);
+        follower.setPose(startPosRed);
 
+        //computah, what team are we on
         robot.init(hardwareMap, MHRobot.team.NULL, telemetry);
-        //first off, we need to know what team we're on for pedro pathing to work good. get team (same as teleop does)
-        if (robot.getTeam() == MHRobot.team.RED) {
-            //pedro pathing to hives (Zel)
+        if(robot.getTeam() == MHRobot.team.RED) {
 
             //outtake on! yaey
             robot.runShooterAtVelocity(robot.outtakeP, 1500);
@@ -26,48 +54,79 @@ public class MHAuto extends LinearOpMode {
             //this feels too easy so it cant be right???? we used it last year, but I'm pretty sure its more complicated
             sleep(5000);
 
-            //outtake off (will add later)
+            //outtake off
             robot.runShooterAtVelocity(robot.outtakeP, 0);
             robot.runShooterAtVelocity(robot.outtakeN, 0);
 
-            //pedropathing to flowers probably to get nectars
+            //pedroPathing to human player zone
+            toHumanPlayerRed();
 
-            //intake and paddle
+            //intake human player ballz
             robot.runIntake(1);
 
             //wait 5 secs to intake, maybe more?
-            //sleep(5000);
+            sleep(5000);
 
             //turn off intake
             robot.stopIntake();
 
-            //el fin
+            //back to hives to shoot
+            toHivesRed();
 
-
-        } else if (robot.getTeam() == MHRobot.team.BLUE) {
-            //pedro pathing to hives
-
-            //outtake on
+            //outtake on! yaey
             robot.runShooterAtVelocity(robot.outtakeP, 1500);
             robot.runShooterAtVelocity(robot.outtakeN, 1500);
 
-            //wait
-            //sleep(5000);
+            //wait ~5 secs so it doesn't on/off instantly
+            sleep(5000);
 
             //outtake off
             robot.runShooterAtVelocity(robot.outtakeP, 0);
             robot.runShooterAtVelocity(robot.outtakeN, 0);
 
-            //pedropathing to flowers (nectar pls
+            //el fin
 
-            //intake and paddle
-            robot.runIntake(1);
+        } else if (robot.getTeam() == MHRobot.team.BLUE){
+            //outtake on! yaey
+            robot.runShooterAtVelocity(robot.outtakeP, 1500);
+            robot.runShooterAtVelocity(robot.outtakeN, 1500);
 
-            //wait
+            //wait ~5 secs so it doesn't on/off instantly
             sleep(5000);
 
-            //intake off
+            //outtake off
+            robot.runShooterAtVelocity(robot.outtakeP, 0);
+            robot.runShooterAtVelocity(robot.outtakeN, 0);
+
+            //pedroPathing to human player zone
+            toHumanPlayerBlue();
+
+            //intake human player ballz
+            robot.runIntake(1);
+
+            //wait 5 secs to intake, maybe more?
+            sleep(5000);
+
+            //turn off intake
             robot.stopIntake();
+
+            //back to hives to shoot
+            toHivesBlue();
+
+            //outtake on! yaey
+            robot.runShooterAtVelocity(robot.outtakeP, 1500);
+            robot.runShooterAtVelocity(robot.outtakeN, 1500);
+
+            //wait ~5 secs so it doesn't on/off instantly
+            sleep(5000);
+
+            //outtake off
+            robot.runShooterAtVelocity(robot.outtakeP, 0);
+            robot.runShooterAtVelocity(robot.outtakeN, 0);
+
+            //el fin
+
+
         }
     }
 }
