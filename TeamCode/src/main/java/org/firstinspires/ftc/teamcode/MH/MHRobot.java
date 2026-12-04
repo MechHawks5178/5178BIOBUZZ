@@ -2,7 +2,10 @@ package org.firstinspires.ftc.teamcode.MH;
 
 import static org.firstinspires.ftc.teamcode.MH.MHUtils.map;
 
+import static java.lang.Thread.sleep;
+
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -35,6 +38,7 @@ public class MHRobot {
     public DcMotorEx outtakeP;
     public Servo gateN;
     public Servo gateP;
+    public CRServo spinner;
     public MHLimeLight limelight = new MHLimeLight();
     public MHImu imu = new MHImu();
     public int limelightToShooterNDistance = 5;
@@ -79,6 +83,9 @@ public class MHRobot {
         gateN = hardwareMap.get(Servo.class, "gateN");
         gateP = hardwareMap.get(Servo.class, "gateP");
 
+        spinner = hardwareMap.get(CRServo.class, "spinner");
+        spinner.setDirection(DcMotorSimple.Direction.FORWARD);
+
         //TODO : CHANGE THIS ANGLE AND HEIGHT WHEN LIMELIGHT IS MOVED
         limelight.init(hardwareMap.get(Limelight3A.class, "limelight"), telemetry,30, 13.5f);
         setTeam(t);
@@ -101,10 +108,14 @@ public class MHRobot {
                                         float left_stick_y,
                                         float right_stick_x,
                                         float speed) {
-        backRightMotor.setPower( -speed * (left_stick_x - left_stick_y + right_stick_x));
-        backLeftMotor.setPower( -speed * (left_stick_x + left_stick_y + right_stick_x));
-        frontRightMotor.setPower( -speed * (-left_stick_x - left_stick_y + right_stick_x));
-        frontLeftMotor.setPower( -speed * (-left_stick_x + left_stick_y + right_stick_x));
+        float pwr = Math.min(-speed * (left_stick_x - left_stick_y + right_stick_x), 1);
+        backRightMotor.setPower( Math.min(pwr,1));
+        pwr = -speed * (left_stick_x + left_stick_y + right_stick_x);
+        backLeftMotor.setPower( Math.min(pwr,1));
+        pwr =  -speed * (-left_stick_x - left_stick_y + right_stick_x);
+        frontRightMotor.setPower( Math.min(pwr,1));
+        pwr = -speed * (-left_stick_x + left_stick_y + right_stick_x);
+        frontLeftMotor.setPower( Math.min(pwr,1));
 
     }
 
@@ -124,13 +135,13 @@ public class MHRobot {
         //TODO : Test for values and actually make velocity scale, change a & b
         float a = -4.74f;
         float b = 1732;
-        return 1560;//(int) Math.floor(a * distance + b);
+        return 1570;//(int) Math.floor(a * distance + b);
     }
     public int getShooterNVelocityFromDistance(float distance) {
         //TODO : Test for values and actually make velocity scale, change a & b
         float a = 5.55f;
         float b = 1358;
-        return 1530;//(int) Math.floor(a * distance + b);
+        return 1540;//(int) Math.floor(a * distance + b);
     }
 
     public void runShooterAtVelocity(DcMotorEx shooter, int velocity) {
@@ -147,6 +158,23 @@ public class MHRobot {
     public void stopIntake() {intake.setPower(0);}
 
 
+    public void unload() throws InterruptedException {
+        runShooterAtVelocity(outtakeP, getShooterPVelocityFromDistance(0));
+        runShooterAtVelocity(outtakeN, getShooterNVelocityFromDistance(0));
+        sleepMS(1500);
+        runIntake(1);
+        openGateP();
+        openGateN();
+        sleepMS(10000);
+        closeGateP();
+        closeGateN();
+        runShooterAtVelocity(outtakeP,0);
+        runShooterAtVelocity(outtakeN,0);
+
+    }
+    public void sleepMS(int ms) throws InterruptedException {
+        Thread.sleep(ms);
+    }
     public void setTeam(MHRobot.team t) {
         robotTeam = t;
         if (t == team.RED) {
@@ -184,6 +212,9 @@ public class MHRobot {
         setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.FLOAT);
         if (speed > limelight.maxTargetSpeed) {
             speed = limelight.maxTargetSpeed;
+        }
+        if (correctionAngle == 0) {
+            return;
         }
 
         float rightStickXFromTx = 1;

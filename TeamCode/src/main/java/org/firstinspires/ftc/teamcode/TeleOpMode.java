@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.MH.MHRobot;
 
@@ -56,25 +58,25 @@ public class TeleOpMode extends LinearOpMode {
         telemetry.addData("Latest TX", robot.limelight.latestTx);
         telemetry.addData("Latest Distance", robot.limelight.latestAimPointDistance);
         telemetry.addData("Latest Target Speed", robot.limelight.maxTargetSpeed);
-        telemetry.addData("Pipeline", robot.limelight.pipeline);
+        telemetry.addData("Pipeline", robot.limelight.latestResult.getPipelineIndex());
 
 
         //PLAYER 1 CONTROLS
 
         //movement: limelight circle if button, otherwise drive normal
-        if (gamepad1.right_bumper) {
+        if (gamepad1.right_bumper && robot.limelight.latestAimPointCorrectionAngle != 0) {
             //NECTAR
             robot.limelightCircle(gamepad1.left_stick_x,gamepad1.left_stick_y,
                     driveSpeed,0.1f, 1.5f,
                     robot.limelight.latestAimPointCorrectionAngle-2);
 
-        } else if (gamepad1.left_bumper) {
+        } else if (gamepad1.left_bumper && robot.limelight.latestAimPointCorrectionAngle != 0) {
             //POLLEN
             robot.limelightCircle(gamepad1.left_stick_x,gamepad1.left_stick_y,
                     driveSpeed,0.1f, 1.5f,
                     robot.limelight.latestAimPointCorrectionAngle+1.5f);
 
-        } else if (gamepad1.a) {
+        } else if (gamepad1.a && robot.limelight.latestAimPointCorrectionAngle != 0) {
 
             robot.limelightCircle(gamepad1.left_stick_x,gamepad1.left_stick_y,
                     driveSpeed,0.1f, 1.5f,
@@ -87,12 +89,17 @@ public class TeleOpMode extends LinearOpMode {
         //PLAYER 2 CONTROLS
 
         robot.intake.setPower(gamepad2.left_stick_y);
+        if (Math.abs(gamepad2.left_stick_y) > 0.2) {
+            robot.spinner.setPower(1);
+        } else {
+            robot.spinner.setPower(0);
+        }
 
         //close 0.4 open 0.55
-        if (gamepad2.dpadLeftWasPressed())  { robot.openGateP(); }
-        if (gamepad2.dpadUpWasPressed())  { robot.closeGateP(); }
-        if (gamepad2.bWasPressed())  { robot.openGateN(); }
-        if (gamepad2.yWasPressed())  { robot.closeGateN(); }
+        if (gamepad2.dpadUpWasPressed())  { robot.openGateP(); }
+        if (gamepad2.dpadDownWasPressed())  { robot.closeGateP(); }
+        if (gamepad2.yWasPressed())  { robot.openGateN(); }
+        if (gamepad2.aWasPressed())  { robot.closeGateN(); }
 
         telemetry.addData("gateN Pos", robot.gateN.getPosition());
         telemetry.addData("gateP Pos", robot.gateP.getPosition());

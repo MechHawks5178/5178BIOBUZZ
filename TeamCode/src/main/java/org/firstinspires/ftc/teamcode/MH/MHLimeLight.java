@@ -52,7 +52,10 @@ public class MHLimeLight {
     }
     public boolean update() {
         latestResult = limelight.getLatestResult();
+        TEMP = 300;
         if (latestResult != null) {
+            TEMP = 400;
+            telemetry.addData("fiducial",latestResult.getFiducialResults());
             if (!latestResult.getFiducialResults().isEmpty()) {
                 TEMP = 500;
                 latestFiducial = latestResult.getFiducialResults().get(0);
@@ -81,6 +84,7 @@ public class MHLimeLight {
             account for qpriltag height being able to change. Oh no.
         */
         float apriltagHeightInches = 48f;
+        float apriltagAngleDegrees = 30;
 
         float heightDifferenceIn = apriltagHeightInches - mountHeightInches;
 
@@ -108,7 +112,7 @@ public class MHLimeLight {
         //floor distance plus floor distance to aim point
         float x2 = apriltagToAimPointDistanceInches*(float) Math.sin(latestApriltagYawRadians) + x1;
         float y2 = apriltagToAimPointDistanceInches*(float) Math.cos(latestApriltagYawRadians) + y1;
-        latestAimPointCorrectionAngle = (float) Math.toDegrees(Math.atan(x2/y2));
+        latestAimPointCorrectionAngle = latestTx;// (float) Math.toDegrees(Math.atan(x2/y2));
         //floor distance to AIM POINT NOT TAG!!
         latestAimPointDistance = (float) Math.sqrt(Math.pow(x2,2)+Math.pow(y2, 2));
     }
