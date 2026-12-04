@@ -24,21 +24,24 @@ public class MHRobot {
         RED,
         NULL
     }
+
+    public float driveSpeed = 0.85f;
     public team robotTeam = team.NULL;
 
     VoltageSensor voltageSensor;
     public float voltage;
     //public DcMotorEx intake;
     public DcMotorEx intake;
-    public DcMotorEx backRightMotor;
-    public DcMotorEx backLeftMotor;
-    public DcMotorEx frontRightMotor;
-    public DcMotorEx frontLeftMotor;
+    public DcMotor backRightMotor;
+    public DcMotor backLeftMotor;
+    public DcMotor frontRightMotor;
+    public DcMotor frontLeftMotor;
     public DcMotorEx outtakeN;
     public DcMotorEx outtakeP;
     public Servo gateN;
     public Servo gateP;
     public CRServo spinner;
+    public Servo LED;
     public MHLimeLight limelight = new MHLimeLight();
     public MHImu imu = new MHImu();
     public int limelightToShooterNDistance = 5;
@@ -51,14 +54,18 @@ public class MHRobot {
         telemetry = tel;
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
-        backRightMotor = hardwareMap.get(DcMotorEx.class,"backRightDrive");
+        backRightMotor = hardwareMap.get(DcMotor.class,"backRightDrive");
         backRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        backLeftMotor = hardwareMap.get(DcMotorEx.class,"backLeftDrive");
+        backRightMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        backLeftMotor = hardwareMap.get(DcMotor.class,"backLeftDrive");
         backLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        frontRightMotor = hardwareMap.get(DcMotorEx.class,"frontRightDrive");
+        backLeftMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontRightMotor = hardwareMap.get(DcMotor.class,"frontRightDrive");
         frontRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        frontLeftMotor = hardwareMap.get(DcMotorEx.class,"frontLeftDrive");
+        frontRightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontLeftMotor = hardwareMap.get(DcMotor.class,"frontLeftDrive");
         frontLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -83,6 +90,8 @@ public class MHRobot {
         gateN = hardwareMap.get(Servo.class, "gateN");
         gateP = hardwareMap.get(Servo.class, "gateP");
 
+        LED = hardwareMap.get(Servo.class, "light");
+
         spinner = hardwareMap.get(CRServo.class, "spinner");
         spinner.setDirection(DcMotorSimple.Direction.FORWARD);
 
@@ -97,6 +106,14 @@ public class MHRobot {
 
     }
 
+    public void reverseMotor(DcMotor motor) {
+        if (motor.getDirection() == DcMotorSimple.Direction.FORWARD) {
+            motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        } else {
+            motor.setDirection(DcMotorSimple.Direction.FORWARD);
+        }
+    }
+
     public void joystickPowerDrive(Gamepad gamepad, float speed) {
         powerDriveFromJoysticks(gamepad.left_stick_x, gamepad.left_stick_y, gamepad.right_stick_x, speed);
     }
@@ -108,14 +125,17 @@ public class MHRobot {
                                         float left_stick_y,
                                         float right_stick_x,
                                         float speed) {
-        float pwr = Math.min(-speed * (left_stick_x - left_stick_y + right_stick_x), 1);
-        backRightMotor.setPower( Math.min(pwr,1));
+        setAllMotorModes(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        float pwr = -speed * (left_stick_x - left_stick_y + right_stick_x);
+        backRightMotor.setPower( Math.signum(pwr) * Math.min(Math.abs(pwr),1));
         pwr = -speed * (left_stick_x + left_stick_y + right_stick_x);
-        backLeftMotor.setPower( Math.min(pwr,1));
-        pwr =  -speed * (-left_stick_x - left_stick_y + right_stick_x);
-        frontRightMotor.setPower( Math.min(pwr,1));
-        pwr = -speed * (-left_stick_x + left_stick_y + right_stick_x);
-        frontLeftMotor.setPower( Math.min(pwr,1));
+        backLeftMotor.setPower(  Math.signum(pwr) * Math.min(Math.abs(pwr),1));
+        pwr =  speed * (-left_stick_x - left_stick_y + right_stick_x);
+        frontRightMotor.setPower( Math.signum(pwr) * Math.min(Math.abs(pwr),1));
+        pwr = speed * (-left_stick_x + left_stick_y + right_stick_x);
+        frontLeftMotor.setPower(  Math.signum(pwr) * Math.min(Math.abs(pwr),1));
 
     }
 
@@ -179,12 +199,15 @@ public class MHRobot {
         robotTeam = t;
         if (t == team.RED) {
             limelight.setPipeline(4);
+            LED.setPosition(0.28);
         }
         if (t == team.BLUE) {
             limelight.setPipeline(5);
+            LED.setPosition(0.6);
         }
         if (t == team.NULL) {
             limelight.setPipeline(6);
+            LED.setPosition(1);
         }
     }
 
@@ -198,6 +221,13 @@ public class MHRobot {
         frontRightMotor.setPower(power);
         frontLeftMotor.setPower(power);
     }
+
+    public void setAllMotorModes(DcMotor.RunMode e) {
+        backRightMotor.setMode(e);
+        backLeftMotor.setMode(e);
+        frontRightMotor.setMode(e);
+        frontLeftMotor.setMode(e);
+    }
     public void setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior behaviour) {
         backRightMotor.setZeroPowerBehavior(behaviour);
         backLeftMotor.setZeroPowerBehavior(behaviour);
@@ -205,7 +235,7 @@ public class MHRobot {
         frontLeftMotor.setZeroPowerBehavior(behaviour);
     }
 
-    public void limelightCircle(float leftStickX, float leftStickY,
+    public float limelightCircle(float leftStickX, float leftStickY,
                                 float speed, float rightStickTolerance,
                                 float angleTolerance, float correctionAngle) {
 
@@ -214,7 +244,7 @@ public class MHRobot {
             speed = limelight.maxTargetSpeed;
         }
         if (correctionAngle == 0) {
-            return;
+            return -1;
         }
 
         float rightStickXFromTx = 1;
@@ -224,7 +254,7 @@ public class MHRobot {
         if (Math.abs(rightStickXFromTx) < rightStickTolerance) {
             rightStickXFromTx = 0;
             if (Math.abs(correctionAngle) > angleTolerance) {
-                rightStickXFromTx = 0.11f;
+                rightStickXFromTx = 0.12f;
             }
             if (rightStickXFromTx == 0) {
                 setAllMotorZeroPowerBehaviours(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -234,6 +264,7 @@ public class MHRobot {
         rightStickXFromTx *= Math.signum(correctionAngle);
         telemetry.addData("rightStickXFromTx",rightStickXFromTx);
         powerDriveFromJoysticks(leftStickX, leftStickY, rightStickXFromTx, speed);
+        return rightStickXFromTx;
     }
 
 }

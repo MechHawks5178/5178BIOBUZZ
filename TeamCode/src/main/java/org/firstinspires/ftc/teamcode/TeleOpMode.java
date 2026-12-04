@@ -9,8 +9,6 @@ import org.firstinspires.ftc.teamcode.MH.MHRobot;
 
 @TeleOp(name="Main Mech Hawks TeleOp")
 public class TeleOpMode extends LinearOpMode {
-    float driveSpeed = 0.85f;
-    int shootVelocity = 1600;
 
     public MHRobot robot = new MHRobot();
 
@@ -20,7 +18,7 @@ public class TeleOpMode extends LinearOpMode {
         //TODO : Make it so teleop users can select team
         robot.init(hardwareMap, MHRobot.team.RED, telemetry);
         //set drive speed at 0.5 initially
-        driveSpeed = 1f;
+        robot.driveSpeed = 1f;
 
         while (!isStarted() && !isStopRequested()) {
             if (gamepad1.x) {
@@ -68,30 +66,30 @@ public class TeleOpMode extends LinearOpMode {
         if (gamepad1.right_bumper && robot.limelight.latestAimPointCorrectionAngle != 0) {
             //NECTAR
             robot.limelightCircle(gamepad1.left_stick_x,gamepad1.left_stick_y,
-                    driveSpeed,0.1f, 1.5f,
+                    robot.driveSpeed,0.1f, 1.5f,
                     robot.limelight.latestAimPointCorrectionAngle-2);
 
         } else if (gamepad1.left_bumper && robot.limelight.latestAimPointCorrectionAngle != 0) {
             //POLLEN
             robot.limelightCircle(gamepad1.left_stick_x,gamepad1.left_stick_y,
-                    driveSpeed,0.1f, 1.5f,
+                    robot.driveSpeed,0.1f, 1.5f,
                     robot.limelight.latestAimPointCorrectionAngle+1.5f);
 
         } else if (gamepad1.a && robot.limelight.latestAimPointCorrectionAngle != 0) {
 
             robot.limelightCircle(gamepad1.left_stick_x,gamepad1.left_stick_y,
-                    driveSpeed,0.1f, 1.5f,
+                    robot.driveSpeed,0.1f, 1.5f,
                     robot.limelight.latestAimPointCorrectionAngle);
 
         } else {
-            robot.joystickPowerDrive(gamepad1, driveSpeed);
+            robot.joystickPowerDrive(gamepad1, robot.driveSpeed);
         }
 
         //PLAYER 2 CONTROLS
 
         robot.intake.setPower(gamepad2.left_stick_y);
         if (Math.abs(gamepad2.left_stick_y) > 0.2) {
-            robot.spinner.setPower(1);
+            robot.spinner.setPower(gamepad2.left_stick_y);
         } else {
             robot.spinner.setPower(0);
         }
@@ -105,7 +103,6 @@ public class TeleOpMode extends LinearOpMode {
         telemetry.addData("gateN Pos", robot.gateN.getPosition());
         telemetry.addData("gateP Pos", robot.gateP.getPosition());
 
-        telemetry.addData("shootVelocity", shootVelocity);
         telemetry.addData("currentShooterVelocity", robot.outtakeP.getVelocity());
 
         if (gamepad2.right_trigger > 0.2) {

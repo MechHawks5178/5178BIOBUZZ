@@ -1,196 +1,165 @@
 package org.firstinspires.ftc.teamcode.MH;
 
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static org.firstinspires.ftc.teamcode.pedroPathing.Tuning.follower;
 
-import static com.pedropathing.api.Paths.line;
-
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
+import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.paths.PathChain;
+import com.pedropathing.util.Timer;
+import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
-//Looking at the robot with the ramp facing you, the odometry pods from left to right are 0, 1, and 2
-@Autonomous(name="Mech Hawks Auto")
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+
+
+@Disabled
+@Autonomous( name = "Main Pedro")
+//new Pose (0,0,0);//  new Pose (0,20,0);// // STRAFE TESTING POSES
+
 public class MHAuto extends LinearOpMode {
+    private ElapsedTime runtime = new ElapsedTime();
+
     public MHRobot robot = new MHRobot();
-    private Follower follower;
-    //PoseFactory can be degrees or radians, is currently degrees but we can change later
-    private final PoseFactory p = PoseFactory.degrees();
-    //important to note that startPosRed IS ALSO where we shoot for one side of the hives <3
-    private final Pose startPosRed = p.of(58.22, 8.63, 0);
-    private final Pose humanPlayerRed = p.of(3.85, 106.27, 0);
-    private final Pose hive2Red = p.of(57.60, 105, 180);
-    private final Pose flowerRed = p.of(46.14, 135.21, 0);
-    private final Pose startPosBlue = p.of(82.70, 129.50, 0);
-    private final Pose humanPlayerBlue = p.of(137.4, 33.46, 0);
-    private final Pose hive2Blue = p.of(83.66, 33.77, 180);
-    private final Pose flowerBlue = p.of(94.15, 6.43, 0);
-    private Path toHumanPlayerRed() {
-        return line(startPosRed, humanPlayerRed).linear(startPosRed, humanPlayerRed);
+    //3 seems to equal 1 foot
+    Pose startingPose = new Pose(60,9,Math.toRadians(0));
+    Pose leavePose = new Pose(65,9,Math.toRadians(0));
+    Pose humanPlayerPose = new Pose(61,9+24,Math.toRadians(270));
+    Follower follower;
+    boolean updateFollower = true;
+    boolean shoot = false;
+    boolean humanPlayer = false;
+    int pathState = 0;
+    Timer pathTimer, actionTimer, opmodeTimer;
+    PathChain leavePath, humanPlayerPath;
+
+    public void buildPaths() {
+        leavePath = newPath(startingPose,leavePose);
+        humanPlayerPath = newPath(leavePose, humanPlayerPose);
     }
-    private Path toHivesRed() {
-        return line(humanPlayerRed, hive2Red).linear(humanPlayerRed, hive2Red);
+
+    public void setBluePoints() {
+        startingPose = reversePose(startingPose);
     }
-    private Path toFlowerRed() {
-        return line(hive2Red, flowerRed).linear(hive2Red, flowerRed);
+
+    public void autoLoop() {
+        switch (pathState) {
+            case 0:
+                if (shoot) {
+                    robot.runShooterAtVelocity(robot.outtakeP, robot.getShooterPVelocityFromDistance(0));
+                    robot.runShooterAtVelocity(robot.outtakeN, robot.getShooterNVelocityFromDistance(0));
+                }
+                follower.followPath(leavePath);
+                setPathState(pathState + 1);
+                break;
+            case 1:
+                if (follower.isBusy()) { break; }
+                if (shoot) {
+                    shoot();
+                }
+                setPathState(pathState+1);
+                break;
+
+            case 2:
+                if (follower.isBusy()) { break; }
+                if (humanPlayer) {
+                    humanPlayerPath = newPath(follower.getPose(), humanPlayerPose);
+                    follower.followPath(humanPlayerPath);
+                }
+                setPathState(pathState+1);
+                break;
+
+            case 3:
+                if (follower.isBusy()) { break; }
+
+                break;
+        }
     }
-    private Path flowersToHivesRed(){
-        return line(flowerRed, startPosRed).linear(flowerRed, startPosRed);
+
+    public void shoot() {
+        robot.setAllMotorPowers(0);
+        updateFollower = true;
+        robot.reverseMotor(robot.frontLeftMotor);
+        robot.reverseMotor(robot.backRightMotor);
+        while (robot.limelightCircle(0,0,
+                0.75f,0.1f,1.5f,
+                robot.limelight.latestTx) != 0) {
+            robot.limelight.update();
+        }
+        robot.reverseMotor(robot.frontLeftMotor);
+        robot.reverseMotor(robot.backRightMotor);
+        robot.setAllMotorPowers(0);
+        robot.openGateP();
+        robot.openGateN();
+        robot.runIntake(-1);
+        sleep(3000);
+        robot.runShooterAtVelocity(robot.outtakeP, 0);
+        robot.runShooterAtVelocity(robot.outtakeN, 0);
+        robot.closeGateN();
+        robot.closeGateP();
+        robot.runIntake(0);
     }
-    private Path toHumanPlayerBlue() {
-        return line(startPosBlue, humanPlayerBlue).linear(startPosBlue, humanPlayerBlue);
+
+    public void setPathState(int pState) {
+        pathState = pState;
+        pathTimer.resetTimer();
+        updateFollower = true;
     }
-    private Path toHivesBlue() {
-        return line(humanPlayerBlue, hive2Blue).linear(humanPlayerBlue, hive2Blue);
+
+
+
+    public void pedroInit(MHRobot.team t) {
+        robot.init(hardwareMap, t, telemetry);
+        follower = Constants.createFollower(hardwareMap);
+        /*if (t == MHRobot.team.BLUE) {
+            setBluePoints();
+        }*/
+        buildPaths();
+        follower.setStartingPose(startingPose);
+
+        pathTimer = new Timer();
+        opmodeTimer = new Timer();
+        opmodeTimer.resetTimer();
     }
-    private Path toFlowerBlue(){
-        return line(hive2Blue, flowerBlue).linear(hive2Blue, flowerBlue);
-    }
-    private Path flowersToHivesBlue(){
-        return line(flowerBlue, startPosBlue).linear(flowerBlue, startPosBlue);
+
+    public void runAuto(MHRobot.team t, boolean shootDuringAuto, boolean goToHumanPlayer) {
+        shoot = shootDuringAuto;
+        humanPlayer = goToHumanPlayer;
+        pedroInit(t);
+        waitForStart();
+        opmodeTimer.resetTimer();
+        while (opModeIsActive()) {
+            if (updateFollower) { follower.update(); };
+            robot.limelight.update();
+            autoLoop();
+            telemetry.addData("POSE",follower.getPose());
+            telemetry.addData("pathState",pathState);
+            telemetry.addData("TEMP",robot.limelight.TEMP);
+            telemetry.update();
+        }
     }
 
 
     @Override
-    public void runOpMode() throws InterruptedException {
-        follower = Constants.create(hardwareMap);
-        follower.setPose(startPosRed);
+    public void runOpMode() {
+        //NOTHING BECAUSE THIS IS A TEMPLATE THINGY
+    }
+    public Pose reversePose(Pose pose) {
+        return new Pose(144-pose.getX(),pose.getY(),Math.toRadians(180) - pose.getHeading());
+    }
 
-        //computah, what team are we on
-        robot.init(hardwareMap, MHRobot.team.NULL, telemetry);
-        if(robot.getTeam() == MHRobot.team.RED) {
-
-            //outtake on! yaey
-            robot.runShooterAtVelocity(robot.outtakeP, 1500);
-            robot.runShooterAtVelocity(robot.outtakeN, 1500);
-
-            //wait ~5 secs so it doesn't on/off instantly
-            //this feels too easy so it cant be right???? we used it last year, but I'm pretty sure its more complicated
-            sleep(5000);
-
-            //outtake off
-            robot.runShooterAtVelocity(robot.outtakeP, 0);
-            robot.runShooterAtVelocity(robot.outtakeN, 0);
-
-            //pedroPathing to human player zone
-            toHumanPlayerRed();
-
-            //intake human player ballz
-            robot.runIntake(1);
-
-            //wait 5 secs to intake, maybe more?
-            sleep(5000);
-
-            //turn off intake
-            robot.stopIntake();
-
-            //back to hives to shoot
-            toHivesRed();
-
-            //outtake on! yaey
-            robot.runShooterAtVelocity(robot.outtakeP, 1500);
-            robot.runShooterAtVelocity(robot.outtakeN, 1500);
-
-            //wait ~5 secs so it doesn't on/off instantly
-            sleep(5000);
-
-            //outtake off
-            robot.runShooterAtVelocity(robot.outtakeP, 0);
-            robot.runShooterAtVelocity(robot.outtakeN, 0);
-
-            //go to flower
-            toFlowerRed();
-
-            //intake
-            robot.runIntake(1);
-
-            //wait ~5 secs
-            sleep(5000);
-
-            //intake off
-            robot.stopIntake();
-
-            //go to hives
-            flowersToHivesRed();
-
-            //outtake on, only pollen bc we went to flowers
-            robot.runShooterAtVelocity(robot.outtakeP, 1500);
-
-            //wait 5ish secs for outtake
-            sleep(5000);
-
-            //outtake off
-            robot.runShooterAtVelocity(robot.outtakeN, 0);
-
-            //el fin
-
-        } else if (robot.getTeam() == MHRobot.team.BLUE){
-            //outtake on! yaey
-            robot.runShooterAtVelocity(robot.outtakeP, 1500);
-            robot.runShooterAtVelocity(robot.outtakeN, 1500);
-
-            //wait ~5 secs so it doesn't on/off instantly
-            sleep(5000);
-
-            //outtake off
-            robot.runShooterAtVelocity(robot.outtakeP, 0);
-            robot.runShooterAtVelocity(robot.outtakeN, 0);
-
-            //pedroPathing to human player zone
-            toHumanPlayerBlue();
-
-            //intake human player ballz
-            robot.runIntake(1);
-
-            //wait 5 secs to intake, maybe more?
-            sleep(5000);
-
-            //turn off intake
-            robot.stopIntake();
-
-            //back to hives to shoot
-            toHivesBlue();
-
-            //outtake on! yaey
-            robot.runShooterAtVelocity(robot.outtakeP, 1500);
-            robot.runShooterAtVelocity(robot.outtakeN, 1500);
-
-            //wait ~5 secs so it doesn't on/off instantly
-            sleep(5000);
-
-            //outtake off
-            robot.runShooterAtVelocity(robot.outtakeP, 0);
-            robot.runShooterAtVelocity(robot.outtakeN, 0);
-
-            //go to flower
-            toFlowerBlue();
-
-            //intake
-            robot.runIntake(1);
-
-            //wait ~5 secs
-            sleep(5000);
-
-            //intake off
-            robot.stopIntake();
-
-            //go to hives
-            flowersToHivesBlue();
-
-            //outtake on, only pollen bc we went to flowers
-            robot.runShooterAtVelocity(robot.outtakeP, 1500);
-
-            //wait 5ish secs for outtake
-            sleep(5000);
-
-            //outtake off
-            robot.runShooterAtVelocity(robot.outtakeN, 0);
-
-            //el fin
-
-
-        }
+    public PathChain newPath(Pose from, Pose to) {
+        return follower.pathBuilder()
+                .addPath(new BezierLine(from,to))
+                .setLinearHeadingInterpolation(from.getHeading(),to.getHeading())
+                .build();
     }
 }
+
