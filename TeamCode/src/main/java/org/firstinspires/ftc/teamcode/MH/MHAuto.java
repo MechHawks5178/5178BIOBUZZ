@@ -61,9 +61,7 @@ public class MHAuto extends LinearOpMode {
             //pedroPathing to human player zone
             toHumanPlayerRed();
 
-            //pedropathing to flowers probably to get nectars
-
-            //intake and paddle
+            //intake human player ballz
             robot.runIntake(1);
 
             //wait 5 secs to intake, maybe more?
@@ -94,7 +92,6 @@ public class MHAuto extends LinearOpMode {
             robot.runShooterAtVelocity(robot.outtakeN, 1500);
 
             //wait ~5 secs so it doesn't on/off instantly
-            //this feels too easy so it cant be right???? we used it last year, but I'm pretty sure its more complicated
             sleep(5000);
 
             //outtake off
@@ -104,9 +101,7 @@ public class MHAuto extends LinearOpMode {
             //pedroPathing to human player zone
             toHumanPlayerBlue();
 
-            //pedropathing to flowers probably to get nectars
-
-            //intake and paddle
+            //intake human player ballz
             robot.runIntake(1);
 
             //wait 5 secs to intake, maybe more?
