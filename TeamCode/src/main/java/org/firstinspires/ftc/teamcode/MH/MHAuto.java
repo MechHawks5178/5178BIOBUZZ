@@ -20,9 +20,9 @@ public class MHAuto extends LinearOpMode {
     private final PoseFactory p = PoseFactory.degrees();
     //does the pose need to go into the method because it depends on how we start? I think so but will check later
     private final Pose startPosRed = p.of(58.22, 8.63, 0);
-    private final Pose humanPlayerRed = p.of(10.52, 9.51, 0);
+    private final Pose humanPlayerRed = p.of(3.85, 106.27, 0);
     private final Pose startPosBlue = p.of(82.70, 129.50, 0);
-    private final Pose humanPlayerBlue = p.of(131.99, 129.50, 0);
+    private final Pose humanPlayerBlue = p.of(137.4, 33.46, 0);
     private Path toHumanPlayerRed() {
         return line(startPosRed, humanPlayerRed).linear(startPosRed, humanPlayerRed);
     }
