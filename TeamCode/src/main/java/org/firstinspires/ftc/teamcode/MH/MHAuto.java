@@ -18,22 +18,38 @@ public class MHAuto extends LinearOpMode {
     private Follower follower;
     //PoseFactory can be degrees or radians, is currently degrees but we can change later
     private final PoseFactory p = PoseFactory.degrees();
-    //does the pose need to go into the method because it depends on how we start? I think so but will check later
+    //important to note that startPosRed IS ALSO where we shoot for one side of the hives <3
     private final Pose startPosRed = p.of(58.22, 8.63, 0);
     private final Pose humanPlayerRed = p.of(3.85, 106.27, 0);
+    private final Pose hive2Red = p.of(57.60, 105, 180);
+    private final Pose flowerRed = p.of(46.14, 135.21, 0);
     private final Pose startPosBlue = p.of(82.70, 129.50, 0);
     private final Pose humanPlayerBlue = p.of(137.4, 33.46, 0);
+    private final Pose hive2Blue = p.of(83.66, 33.77, 180);
+    private final Pose flowerBlue = p.of(94.15, 6.43, 0);
     private Path toHumanPlayerRed() {
         return line(startPosRed, humanPlayerRed).linear(startPosRed, humanPlayerRed);
     }
     private Path toHivesRed() {
-        return line(humanPlayerRed, startPosRed).linear(humanPlayerRed, startPosRed);
+        return line(humanPlayerRed, hive2Red).linear(humanPlayerRed, hive2Red);
+    }
+    private Path toFlowerRed() {
+        return line(hive2Red, flowerRed).linear(hive2Red, flowerRed);
+    }
+    private Path flowersToHivesRed(){
+        return line(flowerRed, startPosRed).linear(flowerRed, startPosRed);
     }
     private Path toHumanPlayerBlue() {
         return line(startPosBlue, humanPlayerBlue).linear(startPosBlue, humanPlayerBlue);
     }
     private Path toHivesBlue() {
-        return line(humanPlayerBlue, startPosBlue).linear(humanPlayerBlue, startPosBlue);
+        return line(humanPlayerBlue, hive2Blue).linear(humanPlayerBlue, hive2Blue);
+    }
+    private Path toFlowerBlue(){
+        return line(hive2Blue, flowerBlue).linear(hive2Blue, flowerBlue);
+    }
+    private Path flowersToHivesBlue(){
+        return line(flowerBlue, startPosBlue).linear(flowerBlue, startPosBlue);
     }
 
 
@@ -84,6 +100,30 @@ public class MHAuto extends LinearOpMode {
             robot.runShooterAtVelocity(robot.outtakeP, 0);
             robot.runShooterAtVelocity(robot.outtakeN, 0);
 
+            //go to flower
+            toFlowerRed();
+
+            //intake
+            robot.runIntake(1);
+
+            //wait ~5 secs
+            sleep(5000);
+
+            //intake off
+            robot.stopIntake();
+
+            //go to hives
+            flowersToHivesRed();
+
+            //outtake on, only pollen bc we went to flowers
+            robot.runShooterAtVelocity(robot.outtakeP, 1500);
+
+            //wait 5ish secs for outtake
+            sleep(5000);
+
+            //outtake off
+            robot.runShooterAtVelocity(robot.outtakeN, 0);
+
             //el fin
 
         } else if (robot.getTeam() == MHRobot.team.BLUE){
@@ -122,6 +162,30 @@ public class MHAuto extends LinearOpMode {
 
             //outtake off
             robot.runShooterAtVelocity(robot.outtakeP, 0);
+            robot.runShooterAtVelocity(robot.outtakeN, 0);
+
+            //go to flower
+            toFlowerBlue();
+
+            //intake
+            robot.runIntake(1);
+
+            //wait ~5 secs
+            sleep(5000);
+
+            //intake off
+            robot.stopIntake();
+
+            //go to hives
+            flowersToHivesBlue();
+
+            //outtake on, only pollen bc we went to flowers
+            robot.runShooterAtVelocity(robot.outtakeP, 1500);
+
+            //wait 5ish secs for outtake
+            sleep(5000);
+
+            //outtake off
             robot.runShooterAtVelocity(robot.outtakeN, 0);
 
             //el fin
