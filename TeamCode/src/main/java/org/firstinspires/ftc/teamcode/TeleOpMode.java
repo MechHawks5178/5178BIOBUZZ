@@ -41,6 +41,10 @@ public class TeleOpMode extends LinearOpMode {
             teleLoop();
         }
     }
+
+    public boolean shooterButtonHeld() {
+        return (gamepad2.right_trigger > 0.2 || gamepad2.left_trigger > 0.2);
+    }
     public void teleLoop() {
 
         //right: back left
@@ -59,7 +63,13 @@ public class TeleOpMode extends LinearOpMode {
         telemetry.addData("Latest Target Speed", robot.limelight.maxTargetSpeed);
         telemetry.addData("Pipeline", robot.limelight.latestResult.getPipelineIndex());
 
-
+        if (gamepad2.dpadLeftWasPressed()) {
+            robot.blocker.setPosition(robot.blockeropen);
+        }
+        if (gamepad2.dpadRightWasPressed()) {
+            robot.blocker.setPosition(robot.blockerclosed);
+        }
+        telemetry.addData("blocker",robot.blocker.getPosition());
         //PLAYER 1 CONTROLS
 
         //movement: limelight circle if button, otherwise drive normal
@@ -95,10 +105,12 @@ public class TeleOpMode extends LinearOpMode {
         }
 
         //close 0.4 open 0.55
-        if (gamepad2.dpadUpWasPressed())  { robot.openGateP(); }
-        if (gamepad2.dpadDownWasPressed())  { robot.closeGateP(); }
-        if (gamepad2.yWasPressed())  { robot.openGateN(); }
-        if (gamepad2.aWasPressed())  { robot.closeGateN(); }
+        if (gamepad2.dpad_up)  { robot.openGateP(); } else {
+            robot.closeGateP();
+        }
+        if (gamepad2.y)  { robot.openGateN(); } else {
+            robot.closeGateN();
+        }
 
         telemetry.addData("gateN Pos", robot.gateN.getPosition());
         telemetry.addData("gateP Pos", robot.gateP.getPosition());

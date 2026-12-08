@@ -40,7 +40,10 @@ public class MHRobot {
     public DcMotorEx outtakeP;
     public Servo gateN;
     public Servo gateP;
-    public CRServo spinner;
+    public Servo blocker;
+    public float blockeropen = 0.65f;
+public float blockerclosed = 1;
+    public DcMotor spinner;
     public Servo LED;
     public MHLimeLight limelight = new MHLimeLight();
     public MHImu imu = new MHImu();
@@ -89,10 +92,13 @@ public class MHRobot {
 
         gateN = hardwareMap.get(Servo.class, "gateN");
         gateP = hardwareMap.get(Servo.class, "gateP");
+        blocker = hardwareMap.get(Servo.class, "blocker");
+
+        blocker.setPosition(blockerclosed);
 
         LED = hardwareMap.get(Servo.class, "light");
 
-        spinner = hardwareMap.get(CRServo.class, "spinner");
+        spinner = hardwareMap.get(DcMotor.class, "spinner");
         spinner.setDirection(DcMotorSimple.Direction.FORWARD);
 
         //TODO : CHANGE THIS ANGLE AND HEIGHT WHEN LIMELIGHT IS MOVED
@@ -155,20 +161,20 @@ public class MHRobot {
         //TODO : Test for values and actually make velocity scale, change a & b
         float a = -4.74f;
         float b = 1732;
-        return 1570;//(int) Math.floor(a * distance + b);
+        return 1560;//(int) Math.floor(a * distance + b);
     }
     public int getShooterNVelocityFromDistance(float distance) {
         //TODO : Test for values and actually make velocity scale, change a & b
         float a = 5.55f;
         float b = 1358;
-        return 1540;//(int) Math.floor(a * distance + b);
+        return 1535;//(int) Math.floor(a * distance + b);
     }
 
     public void runShooterAtVelocity(DcMotorEx shooter, int velocity) {
         float F =  (float) (-449.47321*Math.pow(velocity,-0.619854f)+48.96472-(2.35*voltage));
 
         //p used to be 300 - test!!
-        PIDFCoefficients coefficients = new PIDFCoefficients(275, 0.0 ,0.005,15.2);
+        PIDFCoefficients coefficients = new PIDFCoefficients(300, 0.0 ,0.005,15.2);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, coefficients);
         shooter.setVelocity(velocity);
     }
