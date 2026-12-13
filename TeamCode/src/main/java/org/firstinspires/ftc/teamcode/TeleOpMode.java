@@ -64,10 +64,12 @@ public class TeleOpMode extends LinearOpMode {
         telemetry.addData("Pipeline", robot.limelight.latestResult.getPipelineIndex());
 
         if (gamepad2.dpadLeftWasPressed()) {
-            robot.blocker.setPosition(robot.blockeropen);
+            float pos = (float) robot.blocker.getPosition();
+            robot.blocker.setPosition(pos - 0.05);
         }
         if (gamepad2.dpadRightWasPressed()) {
-            robot.blocker.setPosition(robot.blockerclosed);
+            float pos = (float) robot.blocker.getPosition();
+            robot.blocker.setPosition(pos + 0.05);
         }
         telemetry.addData("blocker",robot.blocker.getPosition());
         //PLAYER 1 CONTROLS

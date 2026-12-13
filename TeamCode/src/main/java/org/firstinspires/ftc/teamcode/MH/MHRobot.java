@@ -41,8 +41,8 @@ public class MHRobot {
     public Servo gateN;
     public Servo gateP;
     public Servo blocker;
-    public float blockeropen = 0.65f;
-public float blockerclosed = 1;
+    public float blockeropen = 0;
+public float blockerclosed = 0.1f;
     public DcMotor spinner;
     public Servo LED;
     public MHLimeLight limelight = new MHLimeLight();
@@ -152,10 +152,10 @@ public float blockerclosed = 1;
         gateN.setPosition(1);
     }
     public void openGateP() {
-        gateP.setPosition(0.55);
+        gateP.setPosition(0.825);
     }
     public void closeGateP() {
-        gateP.setPosition(0.4);
+        gateP.setPosition(0.55);
     }
     public int getShooterPVelocityFromDistance(float distance) {
         //TODO : Test for values and actually make velocity scale, change a & b

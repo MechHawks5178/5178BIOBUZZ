@@ -1,20 +1,15 @@
 package org.firstinspires.ftc.teamcode.MH;
 
-import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.pedroPathing.Tuning.follower;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
-import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -24,7 +19,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 @Autonomous( name = "Main Pedro")
 //new Pose (0,0,0);//  new Pose (0,20,0);// // STRAFE TESTING POSES
 
-public class MHAuto extends LinearOpMode {
+public class MHAuto1 extends LinearOpMode {
     //todo: ftcsim
     private ElapsedTime runtime = new ElapsedTime();
 
