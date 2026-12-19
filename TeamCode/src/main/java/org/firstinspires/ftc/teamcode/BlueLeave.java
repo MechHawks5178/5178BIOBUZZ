@@ -10,6 +10,6 @@ import org.firstinspires.ftc.teamcode.MH.MHRobot;
 public class BlueLeave extends MHAuto1 {
     @Override
     public void runOpMode() {
-        runAuto(MHRobot.team.RED, false, false, false, false);
+        runAuto(MHRobot.team.BLUE, false, false, false, false);
     }
 }

@@ -66,7 +66,7 @@ public class MHAuto1 extends LinearOpMode {
         startingPose = reversePose(startingPose);
     }
 
-    public void fuckassAutoLoop() {
+    public void goodAutoLoop() {
         switch (pathState) {
             case 0:
                 if (shoot) {
@@ -122,7 +122,6 @@ public class MHAuto1 extends LinearOpMode {
                 }
                 setPathState(pathState+1);
                 break;
-
             case 2:
                 if (follower.isBusy()) { break; }
                 if (goToGarden) {
@@ -229,7 +228,7 @@ public class MHAuto1 extends LinearOpMode {
             if (parkInsteadOfShooting) {
                 autoLoopMove10Inches();
             } else if (thing) {
-                fuckassAutoLoop();
+                goodAutoLoop();
             } else {
                 autoLoop();
             }
