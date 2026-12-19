@@ -107,11 +107,17 @@ public class TeleOpMode extends LinearOpMode {
         }
 
         //close 0.4 open 0.55
-        if (gamepad2.dpad_up)  { robot.openGateP(); } else {
+        /*if (gamepad2.dpad_up)  { robot.openGateP(); } else {
             robot.closeGateP();
         }
         if (gamepad2.y)  { robot.openGateN(); } else {
             robot.closeGateN();
+        }*/
+        if (gamepad2.dpad_down)  { robot.pulseGateP(); } else {
+            robot.resetPulseGateP();
+        }
+        if (gamepad2.a)  { robot.pulseGateN(); } else {
+            robot.resetPulseGateN();
         }
 
         telemetry.addData("gateN Pos", robot.gateN.getPosition());
@@ -122,14 +128,14 @@ public class TeleOpMode extends LinearOpMode {
         if (gamepad2.right_trigger > 0.2) {
             //robot.runShooterAtVelocity(robot.outtakeP, shootVelocity);
             //TODO : do the distance scaling thing
-            robot.runShooterAtVelocity(robot.outtakeN, robot.getShooterNVelocityFromDistance(robot.limelight.latestAimPointDistance));
+            robot.runShooterAtVelocity(robot.outtakeN, robot.shooterVelocityN);
         } else {
             robot.runShooterAtVelocity(robot.outtakeN, 0);
         }
         if (gamepad2.left_trigger > 0.2) {
             //robot.runShooterAtVelocity(robot.outtakeP, shootVelocity);
             //TODO : do the distance scaling thing
-            robot.runShooterAtVelocity(robot.outtakeP, robot.getShooterPVelocityFromDistance(robot.limelight.latestAimPointDistance));
+            robot.runShooterAtVelocity(robot.outtakeP, robot.shooterVelocityP);
         } else {
             robot.runShooterAtVelocity(robot.outtakeP, 0);
         }

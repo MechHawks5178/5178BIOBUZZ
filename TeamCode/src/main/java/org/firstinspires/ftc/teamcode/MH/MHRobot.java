@@ -18,6 +18,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import com.pedropathing.util.Timer;
+
 public class MHRobot {
     public enum team {
         BLUE,
@@ -42,7 +44,14 @@ public class MHRobot {
     public Servo gateP;
     public Servo blocker;
     public float blockeropen = 0;
-public float blockerclosed = 0.1f;
+    Timer pulseGateCounterP;
+    Timer pulseGateCounterN;
+    public int shooterVelocityP = 1560;
+    public int shooterVelocityN = 1550;
+    boolean pulseOpenGateP = true;
+    boolean pulseOpenGateN = true;
+    int pulseOscAmt = 100;
+    public float blockerclosed = 0.1f;
     public DcMotor spinner;
     public Servo LED;
     public MHLimeLight limelight = new MHLimeLight();
@@ -144,12 +153,48 @@ public float blockerclosed = 0.1f;
         frontLeftMotor.setPower(  Math.signum(pwr) * Math.min(Math.abs(pwr),1));
 
     }
+    public void runBothShooters() {
+        runShooterAtVelocity(outtakeP, shooterVelocityP);
+        runShooterAtVelocity(outtakeN, shooterVelocityN);
+    }
 
+    public void pulseGateN() {
+        if ((pulseGateCounterN.getElapsedTime() > 200 && !pulseOpenGateN) || (pulseGateCounterN.getElapsedTime() > 575 && pulseOpenGateN)) {
+            if (pulseOpenGateN) {
+                openGateN();
+            } else {
+                closeGateN();
+            }
+            pulseOpenGateN = !pulseOpenGateN;
+            pulseGateCounterN.resetTimer();
+        }
+    }
+    public void resetPulseGateN() {
+        pulseGateCounterN = new Timer();
+        pulseGateCounterN.resetTimer();
+        closeGateN();
+    }
     public void openGateN() {
-        gateN.setPosition(0.75);
+        gateN.setPosition(0.85);
     }
     public void closeGateN() {
         gateN.setPosition(1);
+    }
+    public void pulseGateP() {
+        if (pulseGateCounterP.getElapsedTime() > 500) {
+            if (pulseOpenGateP) {
+                openGateP();
+            } else {
+                closeGateP();
+            }
+            pulseOpenGateP = !pulseOpenGateN;
+            pulseGateCounterP.resetTimer();
+        }
+    }
+    public void resetPulseGateP() {
+        pulseGateCounterP = new Timer();
+        pulseGateCounterP.resetTimer();
+        closeGateP();
     }
     public void openGateP() {
         gateP.setPosition(0.825);
@@ -158,16 +203,10 @@ public float blockerclosed = 0.1f;
         gateP.setPosition(0.55);
     }
     public int getShooterPVelocityFromDistance(float distance) {
-        //TODO : Test for values and actually make velocity scale, change a & b
-        float a = -4.74f;
-        float b = 1732;
-        return 1560;//(int) Math.floor(a * distance + b);
+        return shooterVelocityP;
     }
     public int getShooterNVelocityFromDistance(float distance) {
-        //TODO : Test for values and actually make velocity scale, change a & b
-        float a = 5.55f;
-        float b = 1358;
-        return 1535;//(int) Math.floor(a * distance + b);
+        return shooterVelocityN;
     }
 
     public void runShooterAtVelocity(DcMotorEx shooter, int velocity) {

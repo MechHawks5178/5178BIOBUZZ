@@ -8,23 +8,28 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+import org.firstinspires.ftc.teamcode.MH.MHRobot;
+
 @TeleOp
 public class PIDshooterTuning extends OpMode
 {
     public DcMotorEx shooter;
-    public double high = 1780; //P=7.6 F=15.2
-    // 2000;P= 7.3 F = 15.1
-    public double med = 1500; //P = 9.92 F = 15.19
-    double targetVelocity = med;
+    double targetVelocity = 1550;
     double P = 300.0;
-    double F = 14.3;
+    double F = 15.2;
+    boolean shooterIsP = false;
     double[] step_sizes = {10.0, 1.0, 0.1, 0.01, 0.001};
     int step_index = 1;
-
+    public MHRobot robot = new MHRobot();
 
     @Override
+
     public void init() {
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        robot.init(hardwareMap, MHRobot.team.RED, telemetry);
+        robot.openGateN();
+        robot.openGateP();
+        shooter = robot.outtakeN;
+        shooterIsP = false;
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         PIDFCoefficients pidfCoef = new PIDFCoefficients(P, 0.0 ,0.0,F);
@@ -36,13 +41,15 @@ public class PIDshooterTuning extends OpMode
 
 
         if (gamepad1.yWasPressed())
-            if(targetVelocity==high)
+            if(shooterIsP)
             {
-                targetVelocity = med;
+                shooter = robot.outtakeN;
+                shooterIsP = false;
             }
         else
             {
-                targetVelocity = high;
+                shooter = robot.outtakeP;
+                shooterIsP = true;
             }
 
         if(gamepad1.bWasPressed())
@@ -70,16 +77,21 @@ public class PIDshooterTuning extends OpMode
 
         PIDFCoefficients pidfCoef = new PIDFCoefficients(P, 0.0 ,0.0,F);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoef);
-        shooter.setVelocity(targetVelocity);
+        if (gamepad1.right_trigger > 0.2) {
+            shooter.setVelocity(targetVelocity);
+        } else {
+            shooter.setVelocity(0);
+        }
         double curVelocity = shooter.getVelocity();
         double error = targetVelocity - curVelocity;
 
-        telemetry.addData("Target Vleocity: ", targetVelocity);
+        telemetry.addData("Target Velocity: ", targetVelocity);
         telemetry.addData("Current Velocity: ", curVelocity);
         telemetry.addData("Error: ", error);
         telemetry.addData("Tuning P: ", "%4f (D-pad U/D)", P);
         telemetry.addData("Tuning F: ", "%4f (D-pad L/R)", F);
         telemetry.addData("Step Size: ", "%4f (B button)", step_sizes[step_index]);
+        telemetry.addData("Shooter Is Pollen: ", shooterIsP);
 
 
 

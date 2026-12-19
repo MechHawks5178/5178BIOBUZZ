@@ -70,8 +70,7 @@ public class MHAuto1 extends LinearOpMode {
         switch (pathState) {
             case 0:
                 if (shoot) {
-                    robot.runShooterAtVelocity(robot.outtakeP, robot.getShooterPVelocityFromDistance(0));
-                    robot.runShooterAtVelocity(robot.outtakeN, robot.getShooterNVelocityFromDistance(0));
+                    robot.runBothShooters();
                 }
                 sleep(15000);
                 follower.followPath(leavePath);
@@ -109,8 +108,7 @@ public class MHAuto1 extends LinearOpMode {
         switch (pathState) {
             case 0:
                 if (shoot) {
-                    robot.runShooterAtVelocity(robot.outtakeP, robot.getShooterPVelocityFromDistance(0));
-                    robot.runShooterAtVelocity(robot.outtakeN, robot.getShooterNVelocityFromDistance(0));
+                    robot.runBothShooters();
                 }
                 follower.followPath(leavePath);
                 setPathState(pathState + 1);
