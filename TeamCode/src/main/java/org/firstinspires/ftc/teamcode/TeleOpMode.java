@@ -123,7 +123,8 @@ public class TeleOpMode extends LinearOpMode {
         telemetry.addData("gateN Pos", robot.gateN.getPosition());
         telemetry.addData("gateP Pos", robot.gateP.getPosition());
 
-        telemetry.addData("currentShooterVelocity", robot.outtakeP.getVelocity());
+        telemetry.addData("outtake P vel", robot.outtakeP.getVelocity());
+        telemetry.addData("outtake N vel", robot.outtakeN.getVelocity());
 
         if (gamepad2.right_trigger > 0.2) {
             //robot.runShooterAtVelocity(robot.outtakeP, shootVelocity);

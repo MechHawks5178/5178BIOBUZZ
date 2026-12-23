@@ -26,7 +26,7 @@ public class MHRobot {
         RED,
         NULL
     }
-
+    int pulseGateOpenTime = 200;
     public float driveSpeed = 0.85f;
     public team robotTeam = team.NULL;
 
@@ -43,14 +43,13 @@ public class MHRobot {
     public Servo gateN;
     public Servo gateP;
     public Servo blocker;
-    public float blockeropen = 0;
     Timer pulseGateCounterP;
     Timer pulseGateCounterN;
     public int shooterVelocityP = 1560;
-    public int shooterVelocityN = 1550;
+    public int shooterVelocityN = 1555;
+    //011309 - NICKS TABLET
     boolean pulseOpenGateP = true;
     boolean pulseOpenGateN = true;
-    int pulseOscAmt = 100;
     public float blockerclosed = 0.1f;
     public DcMotor spinner;
     public Servo LED;
@@ -159,7 +158,7 @@ public class MHRobot {
     }
 
     public void pulseGateN() {
-        if ((pulseGateCounterN.getElapsedTime() > 200 && !pulseOpenGateN) || (pulseGateCounterN.getElapsedTime() > 575 && pulseOpenGateN)) {
+        if ((pulseGateCounterN.getElapsedTime() > pulseGateOpenTime && !pulseOpenGateN) || (pulseGateCounterN.getElapsedTime() > pulseGateOpenTime && outtakeN.getVelocity() >= shooterVelocityN && pulseOpenGateN)) {
             if (pulseOpenGateN) {
                 openGateN();
             } else {
@@ -181,13 +180,13 @@ public class MHRobot {
         gateN.setPosition(1);
     }
     public void pulseGateP() {
-        if (pulseGateCounterP.getElapsedTime() > 500) {
+        if ((pulseGateCounterP.getElapsedTime() > pulseGateOpenTime && !pulseOpenGateP) || (pulseGateCounterP.getElapsedTime() > pulseGateOpenTime && outtakeP.getVelocity() >= shooterVelocityP && pulseOpenGateP)) {
             if (pulseOpenGateP) {
                 openGateP();
             } else {
                 closeGateP();
             }
-            pulseOpenGateP = !pulseOpenGateN;
+            pulseOpenGateP = !pulseOpenGateP;
             pulseGateCounterP.resetTimer();
         }
     }
